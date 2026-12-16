@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.4.0 — 2026-12-16
+
+Nové efekty z návrhů a pohybové tokeny webu ([#3](https://github.com/koonda/stormeo-anim/issues/3)).
+
+**Nové marker třídy**
+- `anim-hover-dim` (rodič seznamu/mřížky): hover nebo fokus z klávesnice na položce ztlumí ostatní (opacity 0,45 + desaturace). Čisté CSS přes `:has()`, bez JS, vidět i v builderu. Hover jen na zařízeních s myší; přechod je v `:where()`, takže vlastní `transition` položky má přednost.
+- `anim-marquee` (rodič seznamu): nekonečný vodorovný pás. Plugin položky zkopíruje (kopie `aria-hidden`, odkazy `tabindex="-1"`) tolikrát, aby pás pokryl šířku okna, a posouvá je CSS animací vlastnosti `translate` o šířku jedné sady. `data-speed` (px/s, výchozí 50), `data-dir="right"`. Stojí při hoveru, při fokusu uvnitř a mimo okno (IntersectionObserver); při přiblížení do okna dotáhne líně načítané obrázky (nativní `loading="lazy"` i `data-src` lazy loaderů). Rozměry přepočítá ResizeObserver.
+- `anim-kenburns` (obrázek nebo rámeček): přiblížení 1 → 1,08 s posunem, jednou po vstupu do okna, 10 s (`anim-fast` 8 s, `anim-slow` 12 s, `anim-d1–d3` zpoždění), bez smyčky.
+- `anim-scrollzoom` (obrázek nebo rámeček): měřítko podle průchodu rámečku oknem 1,15 → 1, `data-dir="out"` 1 → 1,15. Trigger je nezvětšovaný rámeček.
+- `anim-lines` (nadpis): text vyjede po řádcích zpod ořezu bez ručních `<span>`. Slova do ořezových `<span>` (pevná mezera drží předložku se slovem, uvnitř `<em>`, `<a>` atd. se struktura zachová, podtržení odkazu se přenese), řádky se určí až při spuštění podle skutečného zalomení (po změně šířky okna tedy sedí). Po dojetí se text vrátí do původní podoby. Rezerva ořezu 0,2 em na háčky a dotahy. Fokus na odkaz v ještě neodhaleném nadpisu ho odhalí hned. Pre-hide v `<head>` zahrnuje i `anim-lines`.
+- Kenburns, scrollzoom a marquee mění vlastnosti `scale`/`translate` (ne `transform`), takže se nesčítají s hover transformacemi z CSS. Kenburns a scrollzoom nic neskrývají a LCP nezdrží.
+
+**Pohybové tokeny**
+- Engine čte z `:root` proměnné `--anim-duration` (1.5s), `--anim-duration-fast` (0.8s), `--anim-duration-slow` (2.2s), `--anim-ease` (power2.out), `--anim-stagger` (0.1s), `--anim-distance` (36px). Bez nich je časování stejné jako v 1.3.0 (ověřeno: délky, křivky, vzdálenosti 36/48/28 px).
+- `--anim-ease` přijímá `cubic-bezier()` a klíčová slova CSS (převod na funkci pro GSAP) i název GSAP easu. Odvozené hodnoty drží poměry 1.3.0: zleva/zprava 4/3 vzdálenosti, kaskáda 7/9, rozestup masky × 0,8, dávka revealů × 1,2.
+
+**Plugin**
+- CSS efektů (`assets/stormeo-anim.css`) jde inline do `<head>` (bez requestu) na frontendu i v builderu. Engine se v builderu dál nenačítá.
+- Aktivace zakládá i nové marker třídy. Na webech s pluginem z dřívější verze se v class pickeru objeví po reaktivaci, nebo je stačí napsat.
+
+**Ověřeno** na testovací stránce (Playwright, Chrome a WebKit, desktop 1280 a mobil 390): výchozí časování beze změny proti 1.3.0; tokeny přepíšou délku, křivku, rozestup i vzdálenost; marquee (posun = šířka sady, pokrytí okna, pauza při hoveru, kopie mimo Tab, bez přetečení na mobilu); hover-dim myší i Tabem; kenburns; scrollzoom 1,15 → 1,075 → 1; lines (skrytý stav bez jediného pixelu textu, stejná výška a zalomení jako originál, po dojetí přesně původní HTML včetně `<em>`, `<a>` a pevné mezery); reduced-motion nic nehýbe ani neskrývá; po dojetí stránky nic průhledného; bez chyb v konzoli.
+
+Známé omezení: během `anim-lines` se ztrácí kerning mezi slovy (na testu jedno slovo za tečkou o 4 px), po návratu textu do původní podoby se srovná.
+
 ## 1.3.0 — 2026-11-23
 
 Přístupnost a plynulý scroll na mobilu ([#1](https://github.com/koonda/stormeo-anim/issues/1), [#2](https://github.com/koonda/stormeo-anim/issues/2)).

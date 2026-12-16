@@ -1,0 +1,26 @@
+/* STORMEO Anim — CSS efektů (plugin ho vkládá inline do <head>, i v Bricks builderu) */
+
+/* anim-hover-dim: hover nebo fokus z klávesnice na položce ztlumí ostatní. Přechod je v :where(),
+   takže vlastní transition položky (karta s hoverem) má přednost — pak ztlumení naskočí bez přechodu. */
+:where(.anim-hover-dim)>*{transition-property:opacity,filter;transition-duration:calc(var(--anim-duration-fast,.8s)/2);transition-timing-function:var(--anim-ease,ease)}
+@media (hover:hover) and (pointer:fine){.anim-hover-dim:has(>:hover)>:not(:hover){opacity:.45;filter:saturate(.2)}}
+.anim-hover-dim:has(:focus-visible)>:not(:focus-within){opacity:.45;filter:saturate(.2)}
+
+/* anim-kenburns, anim-scrollzoom: marker na rámečku ořízne zvětšený obrázek (marker na <img> potřebuje rámeček s overflow:hidden) */
+.anim-kenburns:not(img),.anim-scrollzoom:not(img){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.sa-kb{animation:sa-kenburns var(--sa-kb-dur,10s) cubic-bezier(.25,.46,.45,.94) var(--sa-kb-delay,0s) both}}
+@keyframes sa-kenburns{from{scale:1;translate:0 0}to{scale:1.08;translate:-1.5% -1%}}
+
+/* anim-marquee: třídu sa-mq přidá engine až po rozkopírování — bez JS a při reduced-motion zůstane původní layout */
+.sa-mq{display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start!important;overflow:hidden!important}
+.sa-mq>*{flex-shrink:0!important;animation:sa-marquee var(--sa-mq-dur,40s) linear infinite}
+.sa-mq[data-dir="right"]>*{animation-direction:reverse}
+.sa-mq.sa-mq-off>*,.sa-mq:focus-within>*{animation-play-state:paused}
+@media (hover:hover) and (pointer:fine){.sa-mq:hover>*{animation-play-state:paused}}
+@keyframes sa-marquee{to{translate:calc(-1*var(--sa-mq-shift,0px)) 0}}
+
+/* anim-lines: ořez slova s rezervou na diakritiku a dotahy (záporný margin drží původní řádkování) */
+.sa-w{display:inline-block;overflow:hidden;vertical-align:top;padding:.2em .06em;margin:-.2em -.06em}
+.sa-wi{display:inline-block}
+
+@media (prefers-reduced-motion:reduce){:where(.anim-hover-dim)>*{transition:none}.sa-mq>*,.sa-kb{animation:none}}

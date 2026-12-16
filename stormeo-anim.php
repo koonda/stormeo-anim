@@ -3,7 +3,7 @@
  * Plugin Name:       STORMEO Anim
  * Plugin URI:        https://github.com/koonda/stormeo-anim
  * Description:       Generická GSAP animační vrstva pro STORMEO weby (Bricks). Marker třídy anim-* přiřazuješ v class pickeru; bespoke choreografie webu patří do {child-theme}/anim/custom.js.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Author:            STORMEO
  * Author URI:        https://stormeo.cz
  * License:           GPL-2.0-or-later
@@ -15,14 +15,24 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('STORMEO_ANIM_VERSION', '1.3.0');
+define('STORMEO_ANIM_VERSION', '1.4.0');
 define('STORMEO_ANIM_URL', plugin_dir_url(__FILE__));
 define('STORMEO_ANIM_DIR', plugin_dir_path(__FILE__));
 
 /**
- * Frontend enqueue. Nikdy v adminu ani v Bricks builderu (?bricks=run).
+ * Frontend enqueue. Engine nikdy v adminu ani v Bricks builderu (?bricks=run).
+ *
+ * CSS efektů (hover-dim, marquee, kenburns, lines) jde inline do <head> bez dalšího requestu
+ * a načítá se i v builderu — hover-dim je čisté CSS, takže je vidět už v náhledu.
  */
 add_action('wp_enqueue_scripts', function () {
+    $css_file = STORMEO_ANIM_DIR . 'assets/stormeo-anim.css';
+    if (is_readable($css_file)) {
+        wp_register_style('stormeo-anim', false, [], STORMEO_ANIM_VERSION);
+        wp_enqueue_style('stormeo-anim');
+        wp_add_inline_style('stormeo-anim', (string) file_get_contents($css_file));
+    }
+
     if (isset($_GET['bricks'])) {
         return;
     }
@@ -67,22 +77,24 @@ add_action('wp_head', function () {
         return;
     }
     ?>
-<style id="stormeo-anim-prehide">html.sa-prehide .anim-up,html.sa-prehide .anim-fade,html.sa-prehide .anim-left,html.sa-prehide .anim-right,html.sa-prehide .anim-zoom,html.sa-prehide .anim-line,html.sa-prehide .anim-stagger>*,html.sa-prehide .anim-mask>*{opacity:0}</style>
+<style id="stormeo-anim-prehide">html.sa-prehide .anim-up,html.sa-prehide .anim-fade,html.sa-prehide .anim-left,html.sa-prehide .anim-right,html.sa-prehide .anim-zoom,html.sa-prehide .anim-line,html.sa-prehide .anim-stagger>*,html.sa-prehide .anim-mask>*,html.sa-prehide .anim-lines{opacity:0}</style>
 <script id="stormeo-anim-prehide-js" data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false">(function(){try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var d=document.documentElement;d.classList.add('sa-prehide');window.stormeoAnimFailsafe=setTimeout(function(){d.classList.remove('sa-prehide')},4000);}catch(e){}})();</script>
     <?php
 }, 1);
 
 /**
  * Aktivace: založí marker třídy v Bricks global classes (idempotentně).
- * Třídy nenesou žádné styly — jsou to čisté markery pro engine,
- * díky registraci jsou ale k dispozici v Bricks class pickeru.
+ * Třídy nenesou žádné styly v Bricks — jsou to markery pro engine a CSS pluginu,
+ * díky registraci jsou ale k dispozici v Bricks class pickeru. Na webech s pluginem
+ * z dřívější verze se nové markery objeví po reaktivaci (nebo je stačí napsat do pickeru).
  */
 register_activation_hook(__FILE__, 'stormeo_anim_register_marker_classes');
 
 function stormeo_anim_register_marker_classes() {
     $markers = [
         'anim-up', 'anim-fade', 'anim-left', 'anim-right', 'anim-zoom',
-        'anim-stagger', 'anim-mask', 'anim-line', 'anim-count',
+        'anim-stagger', 'anim-mask', 'anim-lines', 'anim-line', 'anim-count',
+        'anim-kenburns', 'anim-scrollzoom', 'anim-marquee', 'anim-hover-dim',
         'anim-fast', 'anim-slow', 'anim-d1', 'anim-d2', 'anim-d3',
     ];
 
